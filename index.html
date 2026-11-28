@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Joe King's Clearance Photos</title>
+<style>
+html,body{margin:0;background:#f3f5f9;color:#1c2333;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;font-size:17px}
+#jk-load{max-width:420px;margin:0 auto;padding:64px 20px;text-align:center}
+#jk-load b{display:block;font-size:22px;color:#18488a;margin-bottom:10px}
+#jk-retry{margin-top:14px;min-height:52px;padding:10px 26px;border:0;border-radius:14px;background:#18488a;color:#fff;font:inherit;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="jk-load">
+  <b>Joe King's Clearance Photos</b>
+  <div id="jk-msg">Loading...</div>
+  <button id="jk-retry" type="button" hidden>Try again</button>
+</div>
+<script>
+(function () {
+  // The app itself lives in the store's Google Apps Script project. This page only fetches it and
+  // shows it as a normal web page, which is what lets a phone's camera run the live barcode scanner.
+  // There are no PINs and no store data in this file.
+  var API = 'https://script.google.com/macros/s/AKfycbzcHf9sbqSNzjkMevVe3RfXVrratP0STZJoBXUMOqI0CmDWoNQEXHbj4U_wGfXXnqpQ/exec';
+  var msg = document.getElementById('jk-msg'), retry = document.getElementById('jk-retry');
+  function load() {
+    retry.hidden = true;
+    msg.textContent = 'Loading...';
+    fetch(API + '?app=1&t=' + Date.now()).then(function (r) {
+      if (!r.ok) throw new Error('error ' + r.status);
+      return r.text();
+    }).then(function (html) {
+      if (html.indexOf('id="vLogin"') < 0) throw new Error('unexpected reply');
+      // Tell the app where its server is, then put the app in place of this page.
+      window.JK_API = API;
+      html = html.replace('<head>', '<head><script>window.JK_API=' + JSON.stringify(API) + ';<\/script>');
+      document.open();
+      document.write(html);
+      document.close();
+    }).catch(function () {
+      msg.textContent = "Couldn't load the app. Check the connection and try again.";
+      retry.hidden = false;
+    });
+  }
+  retry.onclick = load;
+  load();
+})();
+</script>
+</body>
+</html>
